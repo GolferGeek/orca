@@ -157,21 +157,22 @@ export function CalmCockpitProvider({
     pendingCreation.current = true
     setCreating(true)
     const turn = ++navigation.current
-    try {
-      const chat = await createCalmChat(selectedBot)
-      if (chat) {
-        const activate =
-          turn === navigation.current && useCalmPreferences.getState().mode === 'calm'
-        if (activate) {
-          openChat(chat)
-        } else {
-          activateCalmTab(chat, false)
+    await createCalmChat(selectedBot)
+      .then((chat) => {
+        if (chat) {
+          const activate =
+            turn === navigation.current && useCalmPreferences.getState().mode === 'calm'
+          if (activate) {
+            openChat(chat)
+          } else {
+            activateCalmTab(chat, false)
+          }
         }
-      }
-    } finally {
-      pendingCreation.current = false
-      setCreating(false)
-    }
+      })
+      .finally(() => {
+        pendingCreation.current = false
+        setCreating(false)
+      })
   }, [openChat, selectedBot])
 
   const closeTab = useCallback(

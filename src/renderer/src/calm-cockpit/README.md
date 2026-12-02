@@ -27,3 +27,15 @@ From a checkout of `feat/calm-cockpit`, run this on Omarchy or macOS:
 pnpm install --frozen-lockfile
 ORCA_DEV_USER_DATA_PATH="$HOME/.orca-dev-calm-cockpit" pnpm dev
 ```
+
+## Install GG-Orca on macOS
+
+From a checkout of `feat/calm-cockpit`, build, install, and open the app with:
+
+```sh
+pnpm install --frozen-lockfile && node src/renderer/src/calm-cockpit/scripts/build-gg-orca-mac.mjs --install --open
+```
+
+Run the same command after pulling branch updates. The build requires the repo’s Node and pnpm versions, the macOS build toolchain, and write access to `/Applications`. Use `--sync` to rebase the checkout onto `upstream/main` before building. Use `--dry-run` to validate config on any platform without fetching, building, or installing.
+
+GG-Orca uses `~/Library/Application Support/GG-Orca` for its local profile. Create bots in GG-Orca or pair it with the Orca server that owns your existing bots. The packaged CLI uses the GG-Orca profile by default. Updates replace only the GG-Orca bundle, after its processes quit and the new bundle’s signature verifies.
