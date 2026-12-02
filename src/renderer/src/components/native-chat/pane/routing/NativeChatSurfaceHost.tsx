@@ -1,4 +1,5 @@
 import { Activity, memo, Suspense, useCallback, useMemo, useState } from 'react'
+import { useCalmNativeTabId } from '@/calm-cockpit/CalmCockpitProvider'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import type { Tab, TabGroup } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import { useAppStore } from '@/store'
@@ -368,6 +369,7 @@ export const NativeChatSurfaceHost = memo(function NativeChatSurfaceHost({
   activeWorktreeId: string | null
   isTerminalViewActive: boolean
 }): React.JSX.Element {
+  const calmTabId = useCalmNativeTabId()
   const selectEntries = useMemo(() => createNativeChatSurfaceEntriesSelector(), [])
   const shownEntries = useAppStore((state) =>
     selectEntries(state, activeWorktreeId, isTerminalViewActive)
@@ -388,9 +390,13 @@ export const NativeChatSurfaceHost = memo(function NativeChatSurfaceHost({
     setHeldSlots({ entries: shownEntries, slotState })
   }
 
+  const slots =
+    calmTabId === undefined
+      ? slotState.slots
+      : slotState.slots.filter(({ entry }) => entry.tab.id === calmTabId)
   return (
     <>
-      {slotState.slots.map((slot) => (
+      {slots.map((slot) => (
         <NativeChatSurfaceSlot key={slot.slotId} entry={slot.entry} />
       ))}
     </>

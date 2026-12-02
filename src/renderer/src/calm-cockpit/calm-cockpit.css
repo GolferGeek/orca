@@ -1,0 +1,14 @@
+[data-calm-no-drag] {
+  -webkit-app-region: no-drag;
+}
+
+[data-calm-cockpit] [data-workspace-surface-id] {
+  visibility: hidden;
+}
+
+[data-calm-cockpit] [data-structured-agent-session-overlay-tab-id]:not([aria-hidden='true']) {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 1 !important;
+}

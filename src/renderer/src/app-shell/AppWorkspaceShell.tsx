@@ -1,4 +1,11 @@
 import { memo, Suspense, useCallback, useRef } from 'react'
+import { useCalmCockpit } from '@/calm-cockpit/CalmCockpitProvider'
+import {
+  CalmCockpitCanvas,
+  CalmCockpitDesktopSidebar,
+  CalmCockpitMainStrip,
+  CalmCockpitTitlebar
+} from '@/calm-cockpit/CalmCockpitChrome'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
@@ -176,6 +183,8 @@ export function AppWorkspaceShell(props: {
 }): React.JSX.Element {
   const t = useTranslate()
   const { layout, floatingWorkspace } = props
+  const cockpit = useCalmCockpit()
+  const LeftColumn = cockpit ? CalmCockpitDesktopSidebar : AppShellLeftColumn
   const titlebarLeftControls = <TitlebarLeftControls layout={layout} />
   const pageColumnRef = useRef<HTMLDivElement | null>(null)
   useRailPageFocusRecovery(pageColumnRef)
@@ -206,12 +215,14 @@ export function AppWorkspaceShell(props: {
     >
       <div
         className="flex flex-row flex-1 min-h-0 overflow-hidden"
-        data-rail-page-active={layout.listHiddenByRailPage ? '' : undefined}
+        data-calm-cockpit={cockpit ? '' : undefined}
+        data-rail-page-active={!cockpit && layout.listHiddenByRailPage ? '' : undefined}
       >
         {/* Keep the non-workspace titlebar from spanning the right sidebar. */}
         <div className="flex flex-col flex-1 min-w-0 min-h-0">
           {/* Workspace tab groups reach the top; other pages retain the titlebar. */}
-          {!layout.leftTitlebarChromeLayout.shouldMount ? (
+          {cockpit && <CalmCockpitTitlebar fullScreen={layout.isFullScreen} />}
+          {!cockpit && !layout.leftTitlebarChromeLayout.shouldMount ? (
             <div className="titlebar">
               <div
                 className="flex items-center shrink-0 mr-2"
@@ -233,7 +244,7 @@ export function AppWorkspaceShell(props: {
             </div>
           ) : null}
           <div className="flex flex-row flex-1 min-h-0 overflow-hidden">
-            <AppShellLeftColumn
+            <LeftColumn
               layout={layout}
               titlebarLeftControls={titlebarLeftControls}
               rail={
@@ -249,12 +260,13 @@ export function AppWorkspaceShell(props: {
               data-workspace-shell-content=""
             >
               {/* Every page sits under the top bar; window controls and board sheets rely on it. */}
-              {layout.stackedSidebarOpen ? (
+              {cockpit && <CalmCockpitMainStrip />}
+              {!cockpit && layout.stackedSidebarOpen ? (
                 <div className="titlebar">{titlebarMainStrip}</div>
               ) : null}
               <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
                 {/* Match the open sidebar header’s alignment to prevent toggle jitter. */}
-                {showsFloatingRightSidebarToggle(layout) && (
+                {!cockpit && showsFloatingRightSidebarToggle(layout) && (
                   <div
                     className="absolute top-0 z-10 flex h-(--app-header-height) items-center"
                     style={
@@ -271,6 +283,7 @@ export function AppWorkspaceShell(props: {
                 <div
                   ref={pageColumnRef}
                   data-app-page-column=""
+                  inert={Boolean(cockpit && !cockpit.nativeTabId)}
                   className="flex flex-1 min-w-0 min-h-0 flex-col"
                 >
                   {layout.shouldMountTerminalWorkbench ? (
@@ -306,7 +319,8 @@ export function AppWorkspaceShell(props: {
                     </RecoverableRenderErrorBoundary>
                   </Suspense>
                 </div>
-                {floatingWorkspace.showToggleButton && !capturingPluginShot ? (
+                {cockpit && <CalmCockpitCanvas />}
+                {!cockpit && floatingWorkspace.showToggleButton && !capturingPluginShot ? (
                   <MemoFloatingTerminalToggleButton
                     open={floatingWorkspace.open}
                     onToggle={toggleFloatingWorkspace}
@@ -317,7 +331,7 @@ export function AppWorkspaceShell(props: {
           </div>
         </div>
         {/* Retain the shell for stable layout while heavy panels disconnect; tasks can unmount it. */}
-        {layout.showRightSidebarControls ? (
+        {!cockpit && layout.showRightSidebarControls ? (
           <RecoverableRenderErrorBoundary
             boundaryId="right-sidebar"
             surface="right-sidebar"
